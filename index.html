@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plaid pattern builder</title>
+<meta name="claude:search" content="Interactive tool that builds woven-plaid fabric patterns as a grid. Pick three colors and stripe widths, then see a numbered symbol grid, a copy-to-spreadsheet table, per-row stripe text, a 2×2 tiled preview and PNG export. Similar to a weaving draft or tartan designer.">
+<style>
+:root{--bg:#f3f1ec;--panel:#fff;--ink:#23211d;--mute:#6b665d;--line:#d9d5cb;--accent:#1f3a5f;--ok:#1d6b3a;--bad:#a3262a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#17181b;--panel:#202226;--ink:#ecebe6;--mute:#9a978f;--line:#34363b;--accent:#8fb2e6;--ok:#6fcf8f;--bad:#ff8b8f}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#17181b;--panel:#202226;--ink:#ecebe6;--mute:#9a978f;--line:#34363b;--accent:#8fb2e6;--ok:#6fcf8f;--bad:#ff8b8f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Trebuchet MS","Segoe UI",system-ui,sans-serif}
+header{padding:20px 20px 4px;max-width:1400px;margin:auto}
+h1{font:600 26px/1.1 Georgia,"Times New Roman",serif;margin:0 0 4px;letter-spacing:.2px}
+header p{margin:0;color:var(--mute);max-width:70ch}
+main{display:grid;grid-template-columns:404px minmax(0,1fr);gap:16px;padding:16px 20px 28px;max-width:1400px;margin:auto}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+section{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px}
+h2{font:600 16px/1.2 Georgia,serif;margin:0 0 10px}
+.row{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.row label{min-width:78px}
+input[type=color]{width:42px;height:34px;padding:2px;border:1px solid var(--line);border-radius:4px;background:none;cursor:pointer}
+input[type=text],select{height:34px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);padding:0 8px;font:inherit}
+input[type=text]{width:84px;font-family:Consolas,monospace}
+input[aria-invalid=true]{border-color:var(--bad)}
+select{min-width:70px}
+button{height:34px;border:1px solid var(--accent);background:var(--accent);color:var(--panel);border-radius:4px;padding:0 12px;font:inherit;cursor:pointer}
+button.ghost{background:none;color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sym{font-family:Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:0 5px}
+.note{color:var(--mute);font-size:13px;margin:6px 0 0}
+.stat{font-size:14px;margin-top:8px}
+.badge{display:inline-block;padding:2px 8px;border-radius:12px;border:1px solid currentColor;font-size:13px;margin:2px 4px 2px 0}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.stack{display:flex;flex-direction:column;gap:16px;min-width:0}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.scroll{overflow:auto;max-height:76vh;border:1px solid var(--line);border-radius:4px}
+#grid{border-collapse:collapse;font-family:Consolas,monospace;font-size:calc(var(--cs)*.55)}
+#grid td,#grid th{width:var(--cs);min-width:var(--cs);height:var(--cs);padding:0;text-align:center;line-height:var(--cs);border:1px solid rgba(128,128,128,.25)}
+#grid th{background:#fff;color:#000;font-weight:700;position:sticky;z-index:2;font-size:calc(var(--cs)*.5)}
+#grid thead th{top:0;z-index:3}#grid tfoot th{bottom:0;z-index:3}#grid tfoot th:nth-child(-n+3){z-index:5;background:#fff}#grid thead th:last-child,#grid tfoot th:last-child{right:0;z-index:5;background:#fff}#grid tbody th.rn{left:auto;right:0}#grid tbody th{left:calc(var(--cs)*2 + 2px);z-index:1}
+#grid thead th:nth-child(-n+3){z-index:5;background:#fff}#grid thead th:nth-child(1),#grid tfoot th:nth-child(1){left:0}#grid thead th:nth-child(2),#grid tfoot th:nth-child(2){left:calc(var(--cs) + 1px)}#grid thead th:nth-child(3),#grid tfoot th:nth-child(3){left:calc(var(--cs)*2 + 2px)}
+#grid td.ca,#grid td.cb{position:sticky;z-index:1}#grid td.ca{left:0}#grid td.cb{left:calc(var(--cs) + 1px);border-right:2px solid var(--line)}
+#grid td.e{background:var(--panel)}
+#grid thead th,#grid tfoot th{box-shadow:inset 0 2px 0 #000,inset 0 -2px 0 #000}
+#grid tbody th{box-shadow:inset 2px 0 0 #000,inset -2px 0 0 #000}
+.k1{background:var(--c1);color:var(--t1)}.k2{background:var(--c2);color:var(--t2)}.k3{background:var(--c3);color:var(--t3)}
+pre{margin:0;max-height:360px;overflow:auto;font:13px/1.5 Consolas,monospace;white-space:pre;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:4px}
+canvas{max-width:100%;height:auto;border:1px solid var(--line);image-rendering:pixelated;display:block}
+textarea{width:100%;height:90px;font:12px Consolas,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:4px;margin-top:8px}
+.cfg{border-collapse:collapse;width:100%}
+.cfg th{font-weight:600;font-size:13px;color:var(--mute);text-align:left;padding:0 6px 6px 0}
+.cfg td{padding:5px 6px 5px 0;vertical-align:middle;border-top:1px solid var(--line)}
+.cfg td:first-child{white-space:nowrap}
+.cfg td.ro{padding-left:9px}.cfg .hexro{font-family:Consolas,monospace;font-size:14px}
+.cfg tfoot td{border-top:2px solid var(--ink);font-weight:700;padding-top:7px}
+.descbox{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.descbox summary{cursor:pointer;font-weight:700;font-size:14px}
+.descbox summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cfg .swatch{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px;border:1px solid var(--line)}
+.tilehead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}.tilehead h2{margin:0}
+.rh{font-weight:700;margin-top:12px}.ln{margin:2px 0 0}
+h2+.note{margin:0 0 10px}
+.pl{white-space:pre-line}
+.desc{margin:10px 0 0;font-size:13px;line-height:1.5}ul.desc{padding-left:18px}ul.desc li{margin-top:4px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#lang{white-space:nowrap}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<header>
+<div class="top"><h1 data-i="title">Plaid pattern builder</h1><button class="ghost" id="lang" type="button" aria-label="Language">RU</button></div>
+<p class="pl" data-i="intro">Choose three colors and a seed stripe sequence. The chart, spreadsheet export and a 2×2 preview update as you go.</p>
+</header>
+<main>
+<div class="stack">
+<section>
+<h2 data-i="setup">Colors and stripe widths</h2>
+<p class="note" data-i="note2"></p>
+<table class="cfg">
+<thead><tr><th data-i="cName"></th><th data-i="cColor"></th><th data-i="cHex"></th><th data-i="cWidth"></th><th data-i="cHeight"></th></tr></thead>
+<tbody>
+<tr><td><span class="swatch" id="sw1"></span><span data-i="color" data-n="1"></span></td><td><input type="color" id="p1" data-aria="pick" data-n="1"></td><td><input type="text" id="h1" maxlength="7" data-aria="hex" data-n="1"></td><td><select id="w1" data-aria="width" data-n="1"></select></td><td class="ro" id="ht1"></td></tr>
+<tr><td><span class="swatch" id="sw2"></span><span data-i="color" data-n="2"></span></td><td><input type="color" id="p2" data-aria="pick" data-n="2"></td><td><input type="text" id="h2" maxlength="7" data-aria="hex" data-n="2"></td><td><select id="w2" data-aria="width" data-n="2"></select></td><td class="ro" id="ht2"></td></tr>
+<tr><td><span class="swatch" id="sw3"></span><span data-i="color" data-n="3"></span></td><td><input type="color" id="p3" data-aria="pick" data-n="3"></td><td><input type="text" id="h3" maxlength="7" data-aria="hex" data-n="3"></td><td><select id="w3" data-aria="width" data-n="3"></select></td><td class="ro" id="ht3"></td></tr>
+<tr class="dup"><td><span class="swatch" id="sw4"></span><span data-i="color" data-n="2"></span></td><td></td><td class="ro"><span id="hx4" class="hexro"></span></td><td class="ro" id="wd4"></td><td class="ro" id="ht4"></td></tr>
+</tbody>
+<tfoot><tr class="tot"><td colspan="3" data-i="total"></td><td class="ro" id="twd"></td><td class="ro" id="tht"></td></tr></tfoot></table>
+<details class="descbox"><summary data-i="descH"></summary>
+<p class="note pl" data-i="note1"></p>
+<p class="desc" data-i="d0"></p>
+<ul class="desc"><li data-i="d1"></li><li data-i="d2"></li></ul>
+</details>
+</section>
+</div>
+
+<div class="stack">
+<section>
+<div class="tilehead"><h2 data-i="tileH"></h2><button class="ghost" id="png2" hidden data-i="png2"></button><span id="msg2" role="status" class="note"></span></div>
+<canvas id="tile" data-aria="tile"></canvas>
+</section>
+<section>
+<h2 data-i="gridH"></h2>
+<div class="tools">
+<button id="copyGrid" data-i="copyGrid"></button>
+<span id="msg" role="status" class="note"></span>
+</div>
+<div class="scroll"><table id="grid"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+<textarea id="fallback" class="sr" data-aria="fallback" readonly></textarea>
+</section>
+</div>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var cols=["#ffe697","#6589ed","#f9f9f9"],IDX={s:1,f:2,d:3};
+var G=[],N=0,W=[15,9,11];
+var L="ru";
+var T={
+en:{title:"Plaid pattern builder",intro:"Choose three colors and the widths of the rhombuses.\nThe chart, spreadsheet export and 2×2 preview update as you go.",rep:"Repeat",cHeight:"Height",total:"Repeat total",descH:"Description",
+setup:"Pattern settings",cName:"Color",cSym:"Symbol",cColor:"Picker",cHex:"Hex code",cWidth:"Width",color:"Color ",
+note1:"The rhombus width values are determined by the mosaic technique. Use the appearance of the pattern as your guide.",
+note2:"Use the picker or type a hex code such as #1f3a5f, then choose the rhombus widths.",
+d0:"The two columns to the left of the chart show the colors used in each row:",d1:"Odd rows: always two threads, Color 1 and Color 3.",d2:"Even rows: some rows use only Color 2, others add a Color 1 thread.",
+copyGrid:"Copy chart for Sheets or Excel",withNums:"include row and column numbers",png1:"Download PNG",png2:"Download PNG",
+gridH:"Repeat chart",
+tileH:"Preview (2×2 repeats)",pick:"Color picker for color ",hex:"Hex code for color ",width:"Stripe width for color ",
+tile:"2 by 2 preview of the pattern",fallback:"Chart text for manual copy",
+copied:function(x){return "Chart copied"},blocked:"Clipboard blocked here. The text is selected below: press Ctrl+C (Cmd+C on Mac).",
+saved:"Saved ",saveFail:"Could not save the file",btn:"RU"},
+ru:{title:"Конструктор клетчатого узора",intro:"Выберите три цвета и ширину ромбов.\nСхема, экспорт в таблицу и предпросмотр 2×2 обновляются сразу.",rep:"Раппорт",cHeight:"Высота",total:"Итого раппорт",descH:"Описание",
+setup:"Параметры узора",cName:"Цвет",cSym:"Символ",cColor:"Палитра",cHex:"Hex-код",cWidth:"Ширина",color:"Цвет ",
+note1:"Значения ширины ромбов обусловлены особенностями мозаичной техники. Ориентируйтесь по внешнему виду узора",
+note2:"Выберите цвет в палитре или введите hex-код, выберите ширину ромбов",
+d0:"Слева от таблицы показаны цвета, используемые в каждом ряду:",d1:"Нечетные ряды - всегда две нити - Цвет 1 и Цвет 3",d2:"Четные ряды - в некоторых рядах только Цвет 2, в некоторых с добавочной нитью Цвет 1",
+copyGrid:"Копировать схему для Sheets или Excel",withNums:"с номерами строк и столбцов",png1:"Скачать PNG",png2:"Скачать PNG",
+gridH:"Схема раппорта",
+tileH:"Предпросмотр (2×2 раппорта)",pick:"Палитра для цвета ",hex:"Hex-код для цвета ",width:"Ширина полосы для цвета ",
+tile:"Предпросмотр узора 2 на 2",fallback:"Текст схемы для ручного копирования",
+copied:function(x){return "Схема скопирована"},blocked:"Буфер обмена заблокирован. Текст выделен ниже: нажмите Ctrl+C (Cmd+C на Mac).",
+saved:"Сохранено: ",saveFail:"Не удалось сохранить файл",btn:"EN"}
+};
+function applyLang(){
+  var t=T[L];document.documentElement.lang=L;document.title=t.title;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-i]"),function(e){var v=t[e.getAttribute("data-i")];if(typeof v==="string")e.textContent=v+(e.getAttribute("data-n")||"")});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-aria]"),function(e){e.setAttribute("aria-label",t[e.getAttribute("data-aria")]+(e.getAttribute("data-n")||""))});
+  $("lang").textContent=t.btn;$("lang").setAttribute("aria-label",L==="en"?"Switch to Russian":"Switch to English");
+}
+
+function fill(id,from,to){var s=$(id);for(var v=from;v<=to;v+=4){var o=document.createElement("option");o.value=v;o.textContent=v;s.appendChild(o)}}
+fill("w1",3,23);fill("w2",5,21);fill("w3",3,23);
+$("w1").value=15;$("w2").value=9;$("w3").value=11;
+
+function comb(a,b,prio){for(var i=0;i<3;i++){if(a===prio[i]||b===prio[i])return prio[i]}}
+function mod(a,n){return((a%n)+n)%n}
+function build(w1,w3,w2,tx){
+  var n=w1+2*w3+w2;
+  var so=rep("s",w1)+rep("f",w3)+rep("d",w2)+rep("f",w3);
+  var se=rep("s",w1+2)+rep("f",w3-2)+rep("d",w2+2)+rep("f",w3-2);
+  var g=[];
+  for(var r=1;r<=n;r++){var row="";
+    for(var c=1;c<=n;c++){
+      var x,y,ch;
+      if(r%2){x=so[mod(c-r,n)];y=so[mod(c+r-2,n)];ch=comb(x,y,"fsd");
+        if(tx&&x===y&&ch!=="f"&&c%2===0)ch="f"}
+      else{x=se[mod(c+r-1,n)];y=se[mod(c-r+1,n)];ch=comb(x,y,"dsf");
+        if(tx&&x===y&&ch==="f"&&c%2===1)ch="s"}
+      row+=ch;
+    }
+    g.push(row);
+  }
+  return g;
+}
+function rep(ch,n){return new Array(n+1).join(ch)}
+
+function rowColors(row){
+  var has={s:0,d:0,f:0},i=0;
+  while(i<row.length){var j=i;while(j<row.length&&row[j]===row[i])j++;if(j-i>1)has[row[i]]=1;i=j}
+  var l=["s","f","d"].filter(function(k){return has[k]});
+  if(l.length===1)l.push(l[0]);
+  return l;
+}
+var SY={s:"1",f:"2",d:"3"};
+function cc(k,cls){return k?'<td class="'+cls+" k"+IDX[k]+'">'+SY[k]+"</td>":'<td class="'+cls+' e"></td>'}
+function lum(h){var r=parseInt(h.substr(1,2),16),g=parseInt(h.substr(3,2),16),b=parseInt(h.substr(5,2),16);return .299*r+.587*g+.114*b}
+function normHex(v){v=v.trim().replace(/^#/,"");if(/^[0-9a-f]{3}$/i.test(v))v=v.replace(/./g,function(m){return m+m});return/^[0-9a-f]{6}$/i.test(v)?"#"+v.toLowerCase():null}
+
+function heightOf(w){return w}
+function refreshTable(){
+  var w=[+$("w1").value,+$("w2").value,+$("w3").value],rep=[w[0],w[1],w[2],w[1]],sw=0,sh=0;
+  for(var i=0;i<3;i++)$("ht"+(i+1)).textContent=heightOf(w[i]);
+  $("wd4").textContent=w[1];$("ht4").textContent=heightOf(w[1]);
+  rep.forEach(function(x){sw+=x;sh+=heightOf(x)});
+  $("twd").textContent=sw;$("tht").textContent=sh;
+}
+function applyColors(){
+  $("sw4").style.background=cols[1];$("hx4").textContent=cols[1];
+  var root=document.documentElement.style;
+  for(var i=0;i<3;i++){root.setProperty("--c"+(i+1),cols[i]);$("sw"+(i+1)).style.background=cols[i];root.setProperty("--t"+(i+1),lum(cols[i])>140?"#111":"#fff")}
+}
+function render(){
+  W=[+$("w1").value,+$("w2").value,+$("w3").value];
+  G=build(W[0],W[1],W[2],true);N=G.length;
+  var cs=N<=50?20:(N<=70?16:14);
+  document.documentElement.style.setProperty("--cs",cs+"px");
+  var head="<tr><th></th><th></th><th></th>";for(var c=1;c<=N;c++)head+="<th>"+(N-c+1)+"</th>";
+  head+="<th></th></tr>";
+  $("grid").tHead.innerHTML=head;$("grid").tFoot.innerHTML=head;
+  var body=[];
+  for(var r=0;r<N;r++){var rc=rowColors(G[r]),h="<tr>"+cc(rc[0],"ca")+cc(rc[1],"cb")+"<th>"+(N-r)+"</th>",row=G[r];
+    for(var c2=0;c2<N;c2++){var ch=row[c2];h+='<td class="k'+IDX[ch]+'">'+SY[ch]+"</td>"}
+    body.push(h+'<th class="rn">'+(N-r)+"</th></tr>");
+  }
+  $("grid").tBodies[0].innerHTML=body.join("");
+  refreshTable();
+  checks();drawTile();
+}
+function checks(){
+  var h=N/2,ok=true;
+  for(var r=0;r<h;r++)for(var c=0;c<h;c++){
+    if(G[r][c]!==G[r+h][c+h]||G[r][c+h]!==G[r+h][c])ok=false;
+  }
+  if(!ok&&window.console)console.warn("Quadrant check failed for widths",W);
+}
+function canvasFor(tiles,px){
+  var cv=document.createElement("canvas"),sz=N*tiles*px;cv.width=cv.height=sz;
+  var x=cv.getContext("2d"),m={s:cols[0],f:cols[1],d:cols[2]};
+  for(var r=0;r<N*tiles;r++)for(var c=0;c<N*tiles;c++){x.fillStyle=m[G[r%N][c%N]];x.fillRect(c*px,r*px,px,px)}
+  return cv;
+}
+function drawTile(){
+  var px=Math.max(6,Math.floor(1280/(2*N))),src=canvasFor(2,px),dst=$("tile");
+  dst.width=src.width;dst.height=src.height;var x=dst.getContext("2d");x.drawImage(src,0,0);
+  x.fillStyle="#d0d0d0";
+  for(var i=0;i<=2*N;i++){x.fillRect(Math.min(i*px,src.width-1),0,1,src.height);x.fillRect(0,Math.min(i*px,src.height-1),src.width,1)}
+  var m=N*px,w=Math.max(2,Math.round(px/5));
+  x.fillStyle="rgba(255,255,255,.9)";x.fillRect(m-w,0,w*2,src.height);x.fillRect(0,m-w,src.width,w*2);
+  x.fillStyle="rgba(0,0,0,.75)";x.fillRect(m-w/2,0,w,src.height);x.fillRect(0,m-w/2,src.width,w);
+  dst.style.width=Math.min(src.width,640)+"px";
+}
+function say(t,id){var m=$(id||"msg");m.textContent=t;clearTimeout(say[m.id]);say[m.id]=setTimeout(function(){m.textContent=""},3500)}
+function copyText(text,label,html){
+  var done=function(){say(T[L].copied(label))};
+  var fail=function(){
+    var f=$("fallback");f.className="";f.value=text;f.focus();f.select();
+    say(T[L].blocked);
+  };
+  var rich=function(){
+    if(!html)return false;
+    var d=document.createElement("div");d.contentEditable="true";d.setAttribute("aria-hidden","true");
+    d.style.cssText="position:fixed;left:-9999px;top:0;opacity:0";d.innerHTML=html;document.body.appendChild(d);
+    var ok=false;
+    try{var r=document.createRange();r.selectNodeContents(d);var sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);ok=document.execCommand("copy");sel.removeAllRanges()}catch(e){}
+    document.body.removeChild(d);return ok;
+  };
+  var viaApi=function(){
+    if(html&&window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){
+      return navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([html],{type:"text/html"}),"text/plain":new Blob([text],{type:"text/plain"})})]);
+    }
+    return Promise.reject();
+  };
+  var plain=function(){
+    try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,fail)}else fail()}catch(e){fail()}
+  };
+  try{viaApi().then(done,function(){if(rich())done();else plain()})}catch(e){if(rich())done();else plain()}
+}
+function gridHtml(){
+  var m={s:cols[0],f:cols[1],d:cols[2]};
+  var base="width:24px;height:24px;text-align:center;font-family:Consolas,monospace;font-size:12px;border:1px solid #bbbbbb;";
+  var num=function(t){return '<td style="'+base+'color:#000000;font-weight:bold">'+t+"</td>"};
+  var cell=function(k){if(!k)return '<td style="'+base+'"></td>';var bg=m[k];
+    return '<td bgcolor="'+bg+'" style="'+base+"background-color:"+bg+";color:"+(lum(bg)>140?"#111111":"#ffffff")+'">'+SY[k]+"</td>"};
+  var hdr="<tr>"+num("")+num("")+num("");for(var c=1;c<=N;c++)hdr+=num(N-c+1);hdr+=num("")+"</tr>";
+  var h='<table style="border-collapse:collapse"><tbody>'+hdr;
+  for(var r=0;r<N;r++){
+    var rc=rowColors(G[r]);
+    h+="<tr>"+cell(rc[0])+cell(rc[1])+num(N-r);
+    for(var c2=0;c2<N;c2++)h+=cell(G[r][c2]);
+    h+=num(N-r)+"</tr>";
+  }
+  return h+hdr+"</tbody></table>";
+}
+function tsv(){
+  var lines=[],h=["","",""];
+  for(var c=1;c<=N;c++)h.push(N-c+1);h.push("");
+  var hdr=h.join("\t");lines.push(hdr);
+  for(var r=0;r<N;r++){
+    var rc=rowColors(G[r]),cells=[rc[0]?SY[rc[0]]:"",rc[1]?SY[rc[1]]:"",N-r];
+    for(var c2=0;c2<N;c2++)cells.push(SY[G[r][c2]]);
+    cells.push(N-r);
+    lines.push(cells.join("\t"));
+  }
+  lines.push(hdr);
+  return lines.join("\n");
+}
+$("copyGrid").onclick=function(){copyText(tsv(),"grid",gridHtml())};
+var dl=null;
+function save(name){
+  if(!dl)return;
+  $("tile").toBlob(function(b){
+    dl.save({filename:name,data:b}).then(function(){say(T[L].saved+name,"msg2")},function(e){if(!e||e.code!=="declined")say(T[L].saveFail,"msg2")});
+  },"image/png");
+}
+$("png2").onclick=function(){save("plaid-"+N+"x"+N+"-2x2.png")};
+try{
+  if(window.claude&&claude.use){claude.use("downloads").then(function(d){if(d){dl=d;$("png2").hidden=false}},function(){})}
+}catch(e){}
+
+function setColor(i,hex,typed){cols[i]=hex;$("p"+(i+1)).value=hex;if(!typed)$("h"+(i+1)).value=hex;$("h"+(i+1)).removeAttribute("aria-invalid");applyColors();drawTile()}
+for(var i=0;i<3;i++)(function(i){
+  $("p"+(i+1)).oninput=function(){setColor(i,this.value)};
+  $("h"+(i+1)).oninput=function(){var h=normHex(this.value);if(h){setColor(i,h,true)}else this.setAttribute("aria-invalid","true")};
+  $("h"+(i+1)).onblur=function(){this.value=cols[i];this.removeAttribute("aria-invalid")};
+  $("p"+(i+1)).value=cols[i];$("h"+(i+1)).value=cols[i];
+})(i);
+["w1","w2","w3"].forEach(function(id){$(id).onchange=render});
+$("lang").onclick=function(){L=L==="en"?"ru":"en";applyLang();render()};
+applyLang();applyColors();render();
+})();
+</script>
+</body>
+</html>
