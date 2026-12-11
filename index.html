@@ -60,7 +60,7 @@ textarea{width:100%;height:90px;font:12px Consolas,monospace;background:var(--bg
 .cfg td{padding:5px 6px 5px 0;vertical-align:middle;border-top:1px solid var(--line)}
 .cfg td:first-child{white-space:nowrap}
 .cfg td.ro{padding-left:9px}.cfg .hexro{font-family:Consolas,monospace;font-size:14px}
-.cfg tfoot td{border-top:2px solid var(--ink);font-weight:700;padding-top:7px}
+.cfg tfoot td{border-top:2px solid var(--ink);font-weight:700;padding-top:7px}.cfg tfoot tr+tr td{border-top:0;padding-top:2px}
 .descbox{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
 .descbox summary{cursor:pointer;font-weight:700;font-size:14px}
 .descbox summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -90,14 +90,14 @@ h2+.note{margin:0 0 10px}
 <h2 data-i="setup">Colors and stripe widths</h2>
 <p class="note" data-i="note2"></p>
 <table class="cfg">
-<thead><tr><th data-i="cName"></th><th data-i="cColor"></th><th data-i="cWidth"></th><th data-i="cHeight"></th></tr></thead>
+<thead><tr><th data-i="cName"></th><th data-i="cColor"></th><th data-i="cWidth"></th></tr></thead>
 <tbody>
-<tr><td><span class="swatch k1" id="sw1"><span data-i="color" data-n="1"></span></span></td><td><select id="s1" class="ysel" data-aria="yarnSel" data-n="1"></select></td><td><select id="w1" data-aria="width" data-n="1"></select></td><td class="ro" id="ht1"></td></tr>
-<tr><td><span class="swatch k2" id="sw2"><span data-i="color" data-n="2"></span></span></td><td><select id="s2" class="ysel" data-aria="yarnSel" data-n="2"></select></td><td><select id="w2" data-aria="width" data-n="2"></select></td><td class="ro" id="ht2"></td></tr>
-<tr><td><span class="swatch k3" id="sw3"><span data-i="color" data-n="3"></span></span></td><td><select id="s3" class="ysel" data-aria="yarnSel" data-n="3"></select></td><td><select id="w3" data-aria="width" data-n="3"></select></td><td class="ro" id="ht3"></td></tr>
-<tr class="dup"><td><span class="swatch k2" id="sw4"><span data-i="color" data-n="2"></span></span></td><td></td><td class="ro" id="wd4"></td><td class="ro" id="ht4"></td></tr>
+<tr><td><span class="swatch k1" id="sw1"><span data-i="color" data-n="1"></span></span></td><td><select id="s1" class="ysel" data-aria="yarnSel" data-n="1"></select></td><td><select id="w1" data-aria="width" data-n="1"></select></td></tr>
+<tr><td><span class="swatch k2" id="sw2"><span data-i="color" data-n="2"></span></span></td><td><select id="s2" class="ysel" data-aria="yarnSel" data-n="2"></select></td><td><select id="w2" data-aria="width" data-n="2"></select></td></tr>
+<tr><td><span class="swatch k3" id="sw3"><span data-i="color" data-n="3"></span></span></td><td><select id="s3" class="ysel" data-aria="yarnSel" data-n="3"></select></td><td><select id="w3" data-aria="width" data-n="3"></select></td></tr>
+<tr class="dup"><td><span class="swatch k2" id="sw4"><span data-i="color" data-n="2"></span></span></td><td></td><td class="ro" id="wd4"></td></tr>
 </tbody>
-<tfoot><tr class="tot"><td colspan="2" data-i="total"></td><td class="ro" id="twd"></td><td class="ro" id="tht"></td></tr></tfoot></table>
+<tfoot><tr class="tot"><td colspan="2" data-i="totW"></td><td class="ro" id="twd"></td></tr><tr class="tot"><td colspan="2" data-i="totH"></td><td class="ro" id="tht"></td></tr></tfoot></table>
 <details class="descbox" id="sqdesc"><summary data-i="descH"></summary>
 <p class="note pl" data-i="note1"></p>
 <p class="desc" data-i="d0"></p>
@@ -135,7 +135,7 @@ note1:"The stripe width values are determined by the mosaic technique. Use the a
 note2:"For each stripe of the pattern choose a yarn from the dropdown list and the stripe width.",
 d0:"In the repeat chart, the two columns to the left of the table show the colors used in each row:",d1:"Odd rows: always two threads, Color 1 and Color 3.",d2:"Even rows: some rows use only Color 2, others add a Color 1 thread.",
 copyGrid:"Copy chart for Sheets or Excel",withNums:"include row and column numbers",png1:"Download PNG",png2:"Download PNG",
-gridH:"Repeat chart",typeL:"Pattern type",t0:"Squares",t1:"Narrow diamonds",
+gridH:"Repeat chart",totW:"Total repeat width",totH:"Total repeat height",typeL:"Pattern type",t0:"Squares",t1:"Narrow diamonds",
 tileH:"Preview (2×2 repeats)",pick:"Color picker for color ",hex:"Hex code for color ",width:"Stripe width for color ",
 tile:"2 by 2 preview of the pattern",fallback:"Chart text for manual copy",
 copied:function(x){return "Chart copied"},blocked:"Clipboard blocked here. The text is selected below: press Ctrl+C (Cmd+C on Mac).",
@@ -146,7 +146,7 @@ note1:"Значения ширины полос обусловлены особ�
 note2:"Для каждой полосы узора выберите пряжу из выпадающего списка и ширину полосы.",
 d0:"В схеме раппорта слева от таблицы показаны цвета, используемые в каждом ряду:",d1:"Нечетные ряды - всегда две нити - Цвет 1 и Цвет 3",d2:"Четные ряды - в некоторых рядах только Цвет 2, в некоторых с добавочной нитью Цвет 1",
 copyGrid:"Копировать схему для Sheets или Excel",withNums:"с номерами строк и столбцов",png1:"Скачать PNG",png2:"Скачать PNG",
-gridH:"Схема раппорта",typeL:"Тип узора",t0:"Квадраты",t1:"Узкие ромбы",
+gridH:"Схема раппорта",totW:"Итого ширина раппорта",totH:"Итого высота раппорта",typeL:"Тип узора",t0:"Квадраты",t1:"Узкие ромбы",
 tileH:"Предпросмотр (2×2 раппорта)",pick:"Палитра для цвета ",hex:"Hex-код для цвета ",width:"Ширина полосы для цвета ",
 tile:"Предпросмотр узора 2 на 2",fallback:"Текст схемы для ручного копирования",
 copied:function(x){return "Схема скопирована"},blocked:"Буфер обмена заблокирован. Текст выделен ниже: нажмите Ctrl+C (Cmd+C на Mac).",
@@ -247,8 +247,7 @@ function normHex(v){v=v.trim().replace(/^#/,"");if(/^[0-9a-f]{3}$/i.test(v))v=v.
 function heightOf(w,i){return TY?(i===1||i===3?w*2+1:(w-1)*2+1):w}
 function refreshTable(){
   var w=[+$("w1").value,+$("w2").value,+$("w3").value],rep=[w[0],w[1],w[2],w[1]],sw=0,sh=0;
-  for(var i=0;i<3;i++)$("ht"+(i+1)).textContent=heightOf(w[i],i);
-  $("wd4").textContent=w[1];$("ht4").textContent=heightOf(w[1],1);
+    $("wd4").textContent=w[1];
   rep.forEach(function(x,i){sw+=x;sh+=heightOf(x,i===3?1:i)});
   $("twd").textContent=sw;$("tht").textContent=sh;
 }
