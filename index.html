@@ -101,7 +101,7 @@ h2+.note{margin:0 0 10px}
 <details class="descbox" id="sqdesc"><summary data-i="descH"></summary>
 <p class="note pl" data-i="note1"></p>
 <p class="desc" data-i="d0"></p>
-<ul class="desc"><li data-i="d1"></li><li data-i="d2"></li></ul>
+<ul class="desc"><li data-i="d1"></li><li data-i="d2" id="d2li"></li></ul>
 </details>
 </section>
 </div>
@@ -133,7 +133,7 @@ en:{title:"Plaid pattern builder",intro:"Choose three colors and the widths of t
 setup:"Pattern settings",cName:"Color",cSym:"Symbol",cColor:"Yarn",yarnH:"Choose yarn colors",yarnN:"Click a swatch or type a hex code",yarnSel:"Yarn for color ",cHex:"Hex code",cWidth:"Width",color:"Color ",
 note1:"The stripe width values are determined by the mosaic technique. Use the appearance of the pattern as your guide.",
 note2:"For each stripe of the pattern choose a yarn from the dropdown list and the stripe width.",
-d0:"In the repeat chart, the two columns to the left of the table show the colors used in each row:",d1:"Odd rows: always two threads, Color 1 and Color 3.",d2:"Even rows: some rows use only Color 2, others add a Color 1 thread.",
+d0:"In the repeat chart, the two columns to the left of the table show the colors used in each row:",d1:"Odd rows: always two threads, Color 1 and Color 3.",d2:"Even rows: some rows use only Color 2, others add a Color 1 thread.",d2b:"Even rows: Color 2 plus Color 1 or Color 3 where they form solid stretches.",
 copyGrid:"Copy chart for Sheets or Excel",withNums:"include row and column numbers",png1:"Download PNG",png2:"Download PNG",
 gridH:"Repeat chart",totW:"Total repeat width",totH:"Total repeat height",typeL:"Pattern type",t0:"Squares",t1:"Narrow diamonds",
 tileH:"Preview (2×2 repeats)",pick:"Color picker for color ",hex:"Hex code for color ",width:"Stripe width for color ",
@@ -144,7 +144,7 @@ ru:{title:"Конструктор клетчатого узора",intro:"Выб
 setup:"Параметры узора",cName:"Цвет",cSym:"Символ",cColor:"Пряжа",yarnH:"Выберите цвета пряжи",yarnN:"Нажмите на палитру или введите Hex-код",yarnSel:"Пряжа для цвета ",cHex:"Hex-код",cWidth:"Ширина",color:"Цвет ",
 note1:"Значения ширины полос обусловлены особенностями мозаичной техники. Ориентируйтесь по внешнему виду узора",
 note2:"Для каждой полосы узора выберите пряжу из выпадающего списка и ширину полосы.",
-d0:"В схеме раппорта слева от таблицы показаны цвета, используемые в каждом ряду:",d1:"Нечетные ряды - всегда две нити - Цвет 1 и Цвет 3",d2:"Четные ряды - в некоторых рядах только Цвет 2, в некоторых с добавочной нитью Цвет 1",
+d0:"В схеме раппорта слева от таблицы показаны цвета, используемые в каждом ряду:",d1:"Нечетные ряды - всегда две нити - Цвет 1 и Цвет 3",d2:"Четные ряды - в некоторых рядах только Цвет 2, в некоторых с добавочной нитью Цвет 1",d2b:"Чётные ряды: Цвет 2 и Цвет 1 или Цвет 3 там, где они образуют сплошные участки.",
 copyGrid:"Копировать схему для Sheets или Excel",withNums:"с номерами строк и столбцов",png1:"Скачать PNG",png2:"Скачать PNG",
 gridH:"Схема раппорта",totW:"Итого ширина раппорта",totH:"Итого высота раппорта",typeL:"Тип узора",t0:"Квадраты",t1:"Узкие ромбы",
 tileH:"Предпросмотр (2×2 раппорта)",pick:"Палитра для цвета ",hex:"Hex-код для цвета ",width:"Ширина полосы для цвета ",
@@ -260,7 +260,7 @@ function applyColors(){
 function render(){
   W=[+$("w1").value,+$("w2").value,+$("w3").value];
   G=TY?buildDia(W[0],W[1],W[2]):build(W[0],W[1],W[2],true);N=G[0].length;NH=G.length;
-  $("sqdesc").hidden=!!TY;
+  $("d2li").setAttribute("data-i",TY?"d2b":"d2");$("d2li").textContent=T[L][TY?"d2b":"d2"];
   $("ty0").setAttribute("aria-pressed",TY?"false":"true");$("ty1").setAttribute("aria-pressed",TY?"true":"false");
   var cs=N<=50?20:(N<=70?16:14);
   document.documentElement.style.setProperty("--cs",cs+"px");
