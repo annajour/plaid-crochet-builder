@@ -36,6 +36,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .badge{display:inline-block;padding:2px 8px;border-radius:12px;border:1px solid currentColor;font-size:13px;margin:2px 4px 2px 0}
 .ok{color:var(--ok)}.bad{color:var(--bad)}
 .stack{display:flex;flex-direction:column;gap:16px;min-width:0}
+.sub{margin:4px 0 0;color:var(--mute);font-size:15px}
+.credit{margin:2px 4px;font-size:13px;color:var(--mute)}
 .seg{display:flex;margin:0 0 14px}.seg button{flex:1;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:0}.seg button:first-child{border-radius:4px 0 0 4px}.seg button:last-child{border-radius:0 4px 4px 0;border-left:0}.seg button[aria-pressed=true]{background:var(--accent);color:var(--panel);border-color:var(--accent)}
 #grid.nc th:nth-child(-n+2),#grid.nc td:nth-child(-n+2){display:none}
 .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
@@ -78,6 +80,7 @@ h2+.note{margin:0 0 10px}
 <body>
 <header>
 <div class="top"><h1 data-i="title">Plaid pattern builder</h1><button class="ghost" id="lang" type="button" aria-label="Language">RU</button></div>
+<p class="sub" data-i="sub"></p>
 </header>
 <main>
 <div class="stack">
@@ -104,6 +107,7 @@ h2+.note{margin:0 0 10px}
 <ul class="desc"><li data-i="d1"></li><li data-i="d2" id="d2li"></li></ul>
 </details>
 </section>
+<p class="credit">Created by @annajour, powered by Claude.ai</p>
 </div>
 
 <div class="stack">
@@ -135,7 +139,7 @@ note1:"The stripe width values are determined by the mosaic technique. Use the a
 note2:"For each stripe of the pattern choose a yarn from the dropdown list and the stripe width.",
 d0:"In the repeat chart, the two columns to the left of the table show the colors used in each row:",d1:"Odd rows: always two threads, Color 1 and Color 3.",d2:"Even rows: some rows use only Color 2, others add a Color 1 thread.",d2b:"Even rows: Color 2 plus Color 1 or Color 3 where they form solid stretches.",
 copyGrid:"Copy chart for Sheets or Excel",withNums:"include row and column numbers",png1:"Download PNG",png2:"Download PNG",
-gridH:"Repeat chart",totW:"Total repeat width",totH:"Total repeat height",typeL:"Pattern type",t0:"Squares",t1:"Narrow diamonds",
+gridH:"Repeat chart",sub:"For crochet in the combined technique: jacquard + mosaic",totW:"Total repeat width",totH:"Total repeat height",typeL:"Pattern type",t0:"Squares",t1:"Narrow diamonds",
 tileH:"Preview (2×2 repeats)",pick:"Color picker for color ",hex:"Hex code for color ",width:"Stripe width for color ",
 tile:"2 by 2 preview of the pattern",fallback:"Chart text for manual copy",
 copied:function(x){return "Chart copied"},blocked:"Clipboard blocked here. The text is selected below: press Ctrl+C (Cmd+C on Mac).",
@@ -146,7 +150,7 @@ note1:"Значения ширины полос обусловлены особ�
 note2:"Для каждой полосы узора выберите пряжу из выпадающего списка и ширину полосы.",
 d0:"В схеме раппорта слева от таблицы показаны цвета, используемые в каждом ряду:",d1:"Нечетные ряды - всегда две нити - Цвет 1 и Цвет 3",d2:"Четные ряды - в некоторых рядах только Цвет 2, в некоторых с добавочной нитью Цвет 1",d2b:"Чётные ряды: Цвет 2 и Цвет 1 или Цвет 3 там, где они образуют сплошные участки.",
 copyGrid:"Копировать схему для Sheets или Excel",withNums:"с номерами строк и столбцов",png1:"Скачать PNG",png2:"Скачать PNG",
-gridH:"Схема раппорта",totW:"Итого ширина раппорта",totH:"Итого высота раппорта",typeL:"Тип узора",t0:"Квадраты",t1:"Узкие ромбы",
+gridH:"Схема раппорта",sub:"для вязания крючком в комбинированной технике жаккард + мозаика",totW:"Итого ширина раппорта",totH:"Итого высота раппорта",typeL:"Тип узора",t0:"Квадраты",t1:"Узкие ромбы",
 tileH:"Предпросмотр (2×2 раппорта)",pick:"Палитра для цвета ",hex:"Hex-код для цвета ",width:"Ширина полосы для цвета ",
 tile:"Предпросмотр узора 2 на 2",fallback:"Текст схемы для ручного копирования",
 copied:function(x){return "Схема скопирована"},blocked:"Буфер обмена заблокирован. Текст выделен ниже: нажмите Ctrl+C (Cmd+C на Mac).",
